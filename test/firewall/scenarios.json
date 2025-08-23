@@ -1,0 +1,104 @@
+{
+    "default_settings": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {}
+        }
+    },
+    "strict_firewall": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu", 
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com",
+                "allowedOutgoingPorts": "53,80,443",
+                "allowPrivateNetworks": false,
+                "allowAllOutgoingPorts": false,
+                "enableVerification": true
+            }
+        }
+    },
+    "development_mode": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com,api.github.com,registry.npmjs.org,cdn.jsdelivr.net",
+                "allowedIncomingPorts": "3000,8080",
+                "allowedOutgoingPorts": "22,53,80,443,3000,8080",
+                "allowPrivateNetworks": true,
+                "enableVerification": true
+            }
+        }
+    },
+    "permissive_outgoing": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com,npmjs.org",
+                "allowAllOutgoingPorts": true,
+                "allowPrivateNetworks": true,
+                "enableVerification": false
+            }
+        }
+    },
+    "error_handling": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "invalid..domain,github.com,",
+                "allowedOutgoingPorts": "invalid,80,99999",
+                "allowedIncomingPorts": "-1,65536",
+                "enableVerification": true
+            }
+        }
+    },
+    "detailed_blocking_verification": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com,api.github.com",
+                "allowedOutgoingPorts": "22,53,80,443,8080",
+                "allowedIncomingPorts": "3000",
+                "allowPrivateNetworks": true,
+                "enableVerification": true
+            }
+        }
+    },
+    "ipv6_support": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com,google.com,cloudflare.com",
+                "allowedOutgoingPorts": "53,80,443",
+                "enableVerification": true
+            }
+        }
+    },
+    "dns_refresh_test": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "privileged": true,
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com,api.github.com",
+                "allowedOutgoingPorts": "22,53,80,443",
+                "enableVerification": false
+            }
+        }
+    },
+    "build_only_test": {
+        "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+        "features": {
+            "firewall": {
+                "allowedDomains": "github.com,api.github.com",
+                "allowedOutgoingPorts": "22,53,80,443",
+                "enableVerification": false
+            }
+        }
+    }
+}
