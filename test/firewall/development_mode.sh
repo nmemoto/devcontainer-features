@@ -7,6 +7,10 @@ set -e
 
 source dev-container-features-test-lib
 
+# Ensure firewall is properly set up before testing
+check "firewall setup script available" which firewall-setup  
+check "running firewall setup" sudo firewall-setup >/dev/null 2>&1
+
 # Test that firewall is configured for development use
 check "iptables rules configured" sudo iptables -L | grep -q "Chain"
 check "firewall command available" which firewall

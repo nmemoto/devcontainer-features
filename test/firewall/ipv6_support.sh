@@ -7,6 +7,10 @@ set -e
 
 source dev-container-features-test-lib
 
+# Ensure firewall is properly set up before testing
+check "firewall setup script available" which firewall-setup
+check "running firewall setup" sudo firewall-setup >/dev/null 2>&1
+
 # Test IPv6 basic functionality
 check "ip6tables command available" bash -c "command -v ip6tables >/dev/null 2>&1 && echo 'available' || echo 'not available'"
 

@@ -7,6 +7,10 @@ set -e
 
 source dev-container-features-test-lib
 
+# Ensure firewall is properly set up before testing (even with invalid config)
+check "firewall setup script available" which firewall-setup
+check "running firewall setup with invalid config" sudo firewall-setup >/dev/null 2>&1
+
 # Test that firewall installation completes despite invalid inputs
 check "iptables rules configured" sudo iptables -L | grep -q "Chain"
 check "firewall command available" which firewall
@@ -19,7 +23,7 @@ check "DNS resolution works" nslookup github.com
 
 # Test that invalid port numbers are handled gracefully
 # The install script should skip invalid ports and continue
-check "iptables has some port rules despite invalid ports" bash -c "sudo iptables -L OUTPUT | grep -q 'dpt:80'"
+check "iptables has some port rules despite invalid ports" bash -c "sudo iptables -L OUTPUT | grep -E 'dpt:80|dpt:http'"
 
 # Test that the firewall management command handles errors gracefully
 check "firewall status works with invalid config" sudo firewall status
@@ -34,7 +38,5 @@ check "ipset contains valid entries" bash -c "sudo ipset list allowed_ips | grep
 # Test error handling in firewall management commands
 check "firewall handles invalid domain gracefully" bash -c "sudo firewall allow-domain 'invalid..domain' 2>/dev/null || echo 'handled gracefully'"
 check "firewall handles invalid ip gracefully" bash -c "sudo firewall allow-ip '999.999.999.999' 2>/dev/null || echo 'handled gracefully'"
-
-reportResults
 
 reportResults

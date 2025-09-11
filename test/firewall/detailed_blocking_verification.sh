@@ -7,6 +7,10 @@ set -e
 
 source dev-container-features-test-lib
 
+# Ensure firewall is properly set up before testing
+check "firewall setup script available" which firewall-setup
+check "running firewall setup" sudo firewall-setup >/dev/null 2>&1
+
 # Test comprehensive iptables rule structure
 check "iptables has proper chain structure" bash -c "sudo iptables -L | grep -E '^Chain (INPUT|OUTPUT|FORWARD)' | wc -l | grep -q '^3$'"
 

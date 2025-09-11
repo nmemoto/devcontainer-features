@@ -7,6 +7,10 @@ set -e
 
 source dev-container-features-test-lib
 
+# Ensure firewall is properly set up before testing
+check "firewall setup script available" which firewall-setup
+check "running firewall setup" sudo firewall-setup >/dev/null 2>&1
+
 # Test that required packages are installed
 check "iptables installed" which iptables
 check "ipset installed" which ipset

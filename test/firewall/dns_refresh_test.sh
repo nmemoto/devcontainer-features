@@ -9,6 +9,10 @@ source dev-container-features-test-lib
 
 echo -e "Testing DNS refresh functionality...\n"
 
+# Ensure firewall is properly set up before testing DNS refresh
+check "firewall setup script available" which firewall-setup
+check "running firewall setup" sudo firewall-setup >/dev/null 2>&1
+
 check "DNS refresh script exists" test -f /usr/local/bin/firewall-dns-refresh
 check "DNS refresh script is executable" test -x /usr/local/bin/firewall-dns-refresh
 

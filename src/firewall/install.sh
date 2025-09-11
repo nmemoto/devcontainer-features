@@ -229,33 +229,39 @@ if [ "$ALLOW_ALL_OUTGOING_PORTS" = "true" ]; then
         ip6tables -A OUTPUT -j ACCEPT
     fi
 else
-    # Allow connections to allowed IPs (from domains) and networks
-    iptables -A OUTPUT -m set --match-set allowed_ips dst -j ACCEPT
-    iptables -A OUTPUT -m set --match-set allowed_nets dst -j ACCEPT
-    # Add IPv6 ipset rules if ip6tables is available
-    if command -v ip6tables >/dev/null 2>&1; then
-        ip6tables -A OUTPUT -m set --match-set allowed_ips6 dst -j ACCEPT
-        ip6tables -A OUTPUT -m set --match-set allowed_nets6 dst -j ACCEPT
-    fi
-    
-    # Allow specific outgoing ports
+    # Allow connections to allowed IPs/networks and specific ports ONLY
     if [ -n "$ALLOWED_OUTGOING_PORTS" ]; then
         IFS=',' read -ra PORTS <<< "$ALLOWED_OUTGOING_PORTS"
         for port in "${PORTS[@]}"; do
             port=$(echo "$port" | xargs)  # trim whitespace
             if [ -n "$port" ] && [ "$port" -gt 0 ] 2>/dev/null && [ "$port" -le 65535 ] 2>/dev/null; then
-                iptables -A OUTPUT -p tcp --dport "$port" -j ACCEPT
-                iptables -A OUTPUT -p udp --dport "$port" -j ACCEPT
+                # Allow specific ports to allowed IPs and networks only
+                iptables -A OUTPUT -m set --match-set allowed_ips dst -p tcp --dport "$port" -j ACCEPT
+                iptables -A OUTPUT -m set --match-set allowed_ips dst -p udp --dport "$port" -j ACCEPT
+                iptables -A OUTPUT -m set --match-set allowed_nets dst -p tcp --dport "$port" -j ACCEPT
+                iptables -A OUTPUT -m set --match-set allowed_nets dst -p udp --dport "$port" -j ACCEPT
                 # Add IPv6 rules if ip6tables is available
                 if command -v ip6tables >/dev/null 2>&1; then
-                    ip6tables -A OUTPUT -p tcp --dport "$port" -j ACCEPT
-                    ip6tables -A OUTPUT -p udp --dport "$port" -j ACCEPT
+                    ip6tables -A OUTPUT -m set --match-set allowed_ips6 dst -p tcp --dport "$port" -j ACCEPT
+                    ip6tables -A OUTPUT -m set --match-set allowed_ips6 dst -p udp --dport "$port" -j ACCEPT
+                    ip6tables -A OUTPUT -m set --match-set allowed_nets6 dst -p tcp --dport "$port" -j ACCEPT
+                    ip6tables -A OUTPUT -m set --match-set allowed_nets6 dst -p udp --dport "$port" -j ACCEPT
                 fi
-                echo "Allowed outgoing port: $port"
+                echo "Allowed outgoing port $port to allowed destinations only"
             else
                 echo "Warning: Skipping invalid outgoing port: $port" >&2
             fi
         done
+    else
+        # If no specific ports are defined, allow all ports to allowed IPs/networks only
+        iptables -A OUTPUT -m set --match-set allowed_ips dst -j ACCEPT
+        iptables -A OUTPUT -m set --match-set allowed_nets dst -j ACCEPT
+        # Add IPv6 ipset rules if ip6tables is available
+        if command -v ip6tables >/dev/null 2>&1; then
+            ip6tables -A OUTPUT -m set --match-set allowed_ips6 dst -j ACCEPT
+            ip6tables -A OUTPUT -m set --match-set allowed_nets6 dst -j ACCEPT
+        fi
+        echo "Allowed all ports to allowed destinations only"
     fi
 fi
 
