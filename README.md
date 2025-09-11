@@ -1,188 +1,157 @@
-# Dev Container Features: Self Authoring Template
+# Dev Container Features
 
-> This repo provides a starting point and example for creating your own custom [dev container Features](https://containers.dev/implementors/features/), hosted for free on GitHub Container Registry.  The example in this repository follows the [dev container Feature distribution specification](https://containers.dev/implementors/features-distribution/).  
->
-> To provide feedback to the specification, please leave a comment [on spec issue #70](https://github.com/devcontainers/spec/issues/70). For more broad feedback regarding dev container Features, please see [spec issue #61](https://github.com/devcontainers/spec/issues/61).
+A collection of custom [dev container Features](https://containers.dev/implementors/features/) for enhanced development environments, hosted on GitHub Container Registry.
 
-## Example Contents
+## Features
 
-This repository contains a _collection_ of two Features - `hello` and `color`. These Features serve as simple feature implementations.  Each sub-section below shows a sample `devcontainer.json` alongside example usage of the Feature.
+### `firewall` 
 
-### `hello`
+**Advanced network security for dev containers with iptables and ipset**
 
-Running `hello` inside the built container will print the greeting provided to it via its `greeting` option.
+Configure detailed firewall settings with automatic DNS refresh, default-deny policies, and allowlist-based filtering. Perfect for security-conscious development environments.
+
+**Key Features:**
+- 🔒 **Security-First Design**: Default-deny with explicit allowlist configuration
+- 🔄 **Auto DNS Refresh**: Handles dynamic IP changes with 6-hour refresh cycles  
+- ⚙️ **Auto-Setup**: Detects container privileges and configures automatically
+- 🌐 **IPv4/IPv6 Dual Stack**: Full support for both IP versions
+- 🛠️ **Management Commands**: Easy firewall administration with `firewall` CLI
 
 ```jsonc
 {
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "privileged": true,
     "features": {
-        "ghcr.io/devcontainers/feature-starter/hello:1": {
-            "greeting": "Hello"
+        "ghcr.io/nmemoto/devcontainer-features/firewall:1": {
+            "allowedDomains": "github.com,api.github.com,registry.npmjs.org",
+            "allowedOutgoingPorts": "22,53,80,443",
+            "allowedIncomingPorts": "3000"
         }
     }
 }
 ```
 
+**Usage:**
 ```bash
-$ hello
+# View firewall status
+firewall status
 
-Hello, user.
+# Test connectivity  
+firewall test
+
+# Refresh domain IPs
+firewall refresh
+
+# Allow new domain
+firewall allow-domain example.com
 ```
 
-### `color`
+**Security Profiles:**
 
-Running `color` inside the built container will print your favorite color to standard out.
-
-```jsonc
+*Strict Production:*
+```json
 {
-    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-    "features": {
-        "ghcr.io/devcontainers/feature-starter/color:1": {
-            "favorite": "green"
-        }
-    }
+    "allowedDomains": "api.production.com",
+    "allowedIncomingPorts": "",
+    "allowedOutgoingPorts": "53,80,443"
 }
 ```
 
-```bash
-$ color
-
-my favorite color is green
+*Development:*
+```json
+{
+    "allowedDomains": "github.com,registry.npmjs.org",
+    "allowedIncomingPorts": "3000,8080",
+    "allowedOutgoingPorts": "22,53,80,443,3000,8080"
+}
 ```
 
-## Repo and Feature Structure
+[→ Full firewall documentation](./src/firewall/README.md)
 
-Similar to the [`devcontainers/features`](https://github.com/devcontainers/features) repo, this repository has a `src` folder.  Each Feature has its own sub-folder, containing at least a `devcontainer-feature.json` and an entrypoint script `install.sh`. 
+
+## Repository Structure
+
+This repository follows the [dev container Feature distribution specification](https://containers.dev/implementors/features-distribution/):
 
 ```
 ├── src
-│   ├── hello
-│   │   ├── devcontainer-feature.json
-│   │   └── install.sh
-│   ├── color
-│   │   ├── devcontainer-feature.json
-│   │   └── install.sh
-|   ├── ...
-│   │   ├── devcontainer-feature.json
-│   │   └── install.sh
-...
+│   └── firewall              # Advanced iptables firewall
+│       ├── devcontainer-feature.json
+│       ├── install.sh
+│       └── README.md
+└── test                      # Feature tests
+    └── firewall/
 ```
 
-An [implementing tool](https://containers.dev/supporting#tools) will composite [the documented dev container properties](https://containers.dev/implementors/features/#devcontainer-feature-json-properties) from the feature's `devcontainer-feature.json` file, and execute in the `install.sh` entrypoint script in the container during build time.  Implementing tools are also free to process attributes under the `customizations` property as desired.
+## Development
 
-### Options
-
-All available options for a Feature should be declared in the `devcontainer-feature.json`.  The syntax for the `options` property can be found in the [devcontainer Feature json properties reference](https://containers.dev/implementors/features/#devcontainer-feature-json-properties).
-
-For example, the `color` feature provides an enum of three possible options (`red`, `gold`, `green`).  If no option is provided in a user's `devcontainer.json`, the value is set to "red".
-
-```jsonc
-{
-    // ...
-    "options": {
-        "favorite": {
-            "type": "string",
-            "enum": [
-                "red",
-                "gold",
-                "green"
-            ],
-            "default": "red",
-            "description": "Choose your favorite color."
-        }
-    }
-}
-```
-
-Options are exported as Feature-scoped environment variables.  The option name is captialized and sanitized according to [option resolution](https://containers.dev/implementors/features/#option-resolution).
+### Testing Features
 
 ```bash
-#!/bin/bash
+# Test all features
+devcontainer features test --skip-scenarios .
 
-echo "Activating feature 'color'"
-echo "The provided favorite color is: ${FAVORITE}"
+# Test specific feature
+devcontainer features test -f firewall .
 
-...
+# Test specific scenarios  
+devcontainer features test -f firewall --skip-autogenerated .
 ```
 
-## Distributing Features
+### Syntax Validation
+
+```bash
+# Check bash syntax
+bash -n src/<feature-name>/install.sh
+
+# Validate JSON schema
+cat src/<feature-name>/devcontainer-feature.json | jq .
+```
+
+## Distribution
 
 ### Versioning
 
-Features are individually versioned by the `version` attribute in a Feature's `devcontainer-feature.json`.  Features are versioned according to the semver specification. More details can be found in [the dev container Feature specification](https://containers.dev/implementors/features/#versioning).
+Features are individually versioned by the `version` attribute in each Feature's `devcontainer-feature.json`. Features follow [semantic versioning](https://semver.org/).
 
 ### Publishing
 
-> NOTE: The Distribution spec can be [found here](https://containers.dev/implementors/features-distribution/).  
->
-> While any registry [implementing the OCI Distribution spec](https://github.com/opencontainers/distribution-spec) can be used, this template will leverage GHCR (GitHub Container Registry) as the backing registry.
+Features are automatically published to GitHub Container Registry (GHCR) via [GitHub Actions](.github/workflows/release.yaml).
 
-Features are meant to be easily sharable units of dev container configuration and installation code.  
-
-This repo contains a **GitHub Action** [workflow](.github/workflows/release.yaml) that will publish each Feature to GHCR. 
-
-*Allow GitHub Actions to create and approve pull requests* should be enabled in the repository's `Settings > Actions > General > Workflow permissions` for auto generation of `src/<feature>/README.md` per Feature (which merges any existing `src/<feature>/NOTES.md`).
-
-By default, each Feature will be prefixed with the `<owner/<repo>` namespace.  For example, the two Features in this repository can be referenced in a `devcontainer.json` with:
-
+Each Feature can be referenced with:
 ```
-ghcr.io/devcontainers/feature-starter/color:1
-ghcr.io/devcontainers/feature-starter/hello:1
+ghcr.io/nmemoto/devcontainer-features/<feature-name>:<version>
 ```
 
-The provided GitHub Action will also publish a third "metadata" package with just the namespace, eg: `ghcr.io/devcontainers/feature-starter`.  This contains information useful for tools aiding in Feature discovery.
-
-'`devcontainers/feature-starter`' is known as the feature collection namespace.
-
-### Marking Feature Public
-
-Note that by default, GHCR packages are marked as `private`.  To stay within the free tier, Features need to be marked as `public`.
-
-This can be done by navigating to the Feature's "package settings" page in GHCR, and setting the visibility to 'public`.  The URL may look something like:
-
+For example:
 ```
-https://github.com/users/<owner>/packages/container/<repo>%2F<featureName>/settings
+ghcr.io/nmemoto/devcontainer-features/firewall:1
 ```
 
-<img width="669" alt="image" src="https://user-images.githubusercontent.com/23246594/185244705-232cf86a-bd05-43cb-9c25-07b45b3f4b04.png">
+### Making Features Public
 
-### Adding Features to the Index
+By default, GHCR packages are private. To make them publicly accessible:
 
-If you'd like your Features to appear in our [public index](https://containers.dev/features) so that other community members can find them, you can do the following:
+1. Navigate to the package settings page in GHCR
+2. Set visibility to 'public'
+3. URL format: `https://github.com/users/<owner>/packages/container/<repo>%2F<featureName>/settings`
 
-* Go to [github.com/devcontainers/devcontainers.github.io](https://github.com/devcontainers/devcontainers.github.io)
-     * This is the GitHub repo backing the [containers.dev](https://containers.dev/) spec site
-* Open a PR to modify the [collection-index.yml](https://github.com/devcontainers/devcontainers.github.io/blob/gh-pages/_data/collection-index.yml) file
+## Contributing
 
-This index is from where [supporting tools](https://containers.dev/supporting) like [VS Code Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) and [GitHub Codespaces](https://github.com/features/codespaces) surface Features for their dev container creation UI.
+1. Create a new feature directory in `src/`
+2. Add `devcontainer-feature.json` and `install.sh`
+3. Create corresponding test files in `test/`
+4. Update this README with feature documentation
+5. Submit a pull request
 
-#### Using private Features in Codespaces
+### Feature Development Guidelines
 
-For any Features hosted in GHCR that are kept private, the `GITHUB_TOKEN` access token in your environment will need to have `package:read` and `contents:read` for the associated repository.
+- Follow the [dev container Feature specification](https://containers.dev/implementors/features/)
+- Include comprehensive error handling
+- Provide clear user feedback and documentation
+- Test across multiple base images
+- Follow security best practices
 
-Many implementing tools use a broadly scoped access token and will work automatically.  GitHub Codespaces uses repo-scoped tokens, and therefore you'll need to add the permissions in `devcontainer.json`
+---
 
-An example `devcontainer.json` can be found below.
-
-```jsonc
-{
-    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-    "features": {
-     "ghcr.io/my-org/private-features/hello:1": {
-            "greeting": "Hello"
-        }
-    },
-    "customizations": {
-        "codespaces": {
-            "repositories": {
-                "my-org/private-features": {
-                    "permissions": {
-                        "packages": "read",
-                        "contents": "read"
-                    }
-                }
-            }
-        }
-    }
-}
-```
+*This repository prioritizes security and reliability for development environments. All features are thoroughly tested and designed for production use.*

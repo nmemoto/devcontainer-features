@@ -1,0 +1,62 @@
+{
+    "name": "Firewall",
+    "id": "firewall",
+    "version": "1.0.0",
+    "description": "Configure detailed firewall settings with iptables and ipset. Provides fine-grained control over network access similar to claude-code's firewall implementation.",
+    "documentationURL": "https://github.com/nmemoto/devcontainer-features/tree/main/src/firewall",
+    "keywords": ["firewall","iptables", "security","network"],
+    "options": {
+        "allowedDomains": {
+            "type": "string",
+            "default": "github.com,api.github.com,registry.npmjs.org",
+            "proposals": [
+                "github.com,api.github.com,registry.npmjs.org,cdn.jsdelivr.net",
+                "github.com,gitlab.com,bitbucket.org",
+                "api.example.com,cdn.example.com"
+            ],
+            "description": "Comma-separated list of domains to resolve (IPv4/IPv6) and add to allowed IP set. Wildcards not supported - specify exact domains only."
+        },
+        "allowPrivateNetworks": {
+            "type": "boolean",
+            "default": false,
+            "description": "Allow private network ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16). When enabled, adds these CIDR blocks to allowed IP set."
+        },
+        "allowContainerHostNetwork": {
+            "type": "boolean",
+            "default": true,
+            "description": "Allow bidirectional traffic from/to container host gateway IP. Required for most container operations."
+        },
+        "allowedIncomingPorts": {
+            "type": "string",
+            "proposals": ["3000", "22,80,443", "3000,8080,9000"],
+            "default": "",
+            "description": "Comma-separated list of TCP ports (1-65535) for incoming connections. Leave empty to block all incoming traffic (default policy: DROP)."
+        },
+        "allowedOutgoingPorts": {
+            "type": "string",
+            "proposals": ["22,53,80,443,3000", "22,53,80,443,9000"],
+            "default": "22,53,80,443",
+            "description": "Comma-separated list of TCP/UDP ports (1-65535) for outgoing connections. DNS (53) is always allowed. Ignored if allowAllOutgoingPorts=true."
+        },
+        "allowAllOutgoingPorts": {
+            "type": "boolean",
+            "default": false,
+            "description": "Allow all outgoing ports (policy: ACCEPT). When true, completely overrides allowedOutgoingPorts. Domain-based filtering still applies."
+        },
+        "enableVerification": {
+            "type": "boolean",
+            "default": true,
+            "description": "Run connectivity tests after firewall setup to verify allowed domains are accessible and blocked domains are rejected."
+        },
+        "verificationTestDomains": {
+            "type": "string",
+            "proposals": [
+                "google.com,stackoverflow.com",
+                "badssl.com,expired.badssl.com"
+            ],
+            "default": "example.com,httpbin.org",
+            "description": "Comma-separated list of domains that SHOULD BE BLOCKED to verify firewall is working. These domains are tested for blocking during verification."
+        }
+    },
+    "postCreateCommand": "/usr/local/bin/firewall-auto-setup"
+}
